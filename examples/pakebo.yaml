@@ -1,0 +1,70 @@
+# PAKEBO platform configuration
+# Schema version is independent of the PAKEBO package version.
+
+schema_version: "1.0"
+
+# Project metadata
+project:
+  name: my-data-platform
+  version: "0.1.0"
+  description: My first data platform
+
+# Execution environment
+environment: development
+
+# Platform profile
+# Supported profiles: starter, data-platform, lakehouse, custom
+profile: starter
+
+# Deployment configuration
+deployment:
+  provider: docker-compose
+  project_name: my-data-platform
+  settings: {}
+
+# Functional modules
+modules:
+  storage:
+    enabled: true
+    provider: minio
+    settings: {}
+
+  ingestion:
+    enabled: false
+    provider: null
+    settings: {}
+
+  transformation:
+    enabled: false
+    provider: null
+    settings: {}
+
+  orchestration:
+    enabled: false
+    provider: null
+    settings: {}
+
+  quality:
+    enabled: false
+    provider: null
+    settings: {}
+
+  catalog:
+    enabled: false
+    provider: null
+    settings: {}
+
+  observability:
+    enabled: false
+    provider: null
+    settings: {}
+
+  security:
+    enabled: false
+    provider: null
+    settings: {}
+
+  serving:
+    enabled: false
+    provider: null
+    settings: {}
