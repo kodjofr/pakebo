@@ -1,7 +1,15 @@
+"""Configuration validation command."""
+
 from pathlib import Path
 
 import typer
 
+from pakebo.cli.output import (
+    print_error,
+    print_info,
+    print_success,
+    print_table,
+)
 from pakebo.config.loader import (
     ConfigFileNotFoundError,
     ConfigFormatError,
@@ -30,13 +38,22 @@ def validate_config_command(
         config = load_and_validate_config(config_path)
 
     except ConfigValidationError as exc:
-        typer.echo("Configuration validation failed.", err=True)
+        print_error("Configuration validation failed.")
 
-        for issue in exc.issues:
-            typer.echo(
-                f"  - [{issue.error_type}] {issue.path}: {issue.message}",
-                err=True,
-            )
+        rows = [
+            [
+                issue.error_type,
+                issue.path,
+                issue.message,
+            ]
+            for issue in exc.issues
+        ]
+
+        print_table(
+            "Configuration diagnostics",
+            ["Type", "Location", "Message"],
+            rows,
+        )
 
         raise typer.Exit(code=1) from exc
 
@@ -45,10 +62,11 @@ def validate_config_command(
         ConfigFormatError,
         ConfigLoadError,
     ) as exc:
-        typer.echo(f"Unable to load configuration: {exc}", err=True)
+        print_error(f"Unable to load configuration: {exc}")
         raise typer.Exit(code=1) from exc
 
-    typer.secho("Configuration is valid.", fg=typer.colors.GREEN)
-    typer.echo(f"Project: {config.project.name}")
-    typer.echo(f"Environment: {config.environment}")
-    typer.echo(f"Profile: {config.profile}")
+    print_success("Configuration is valid.")
+
+    print_info(f"Project: {config.project.name}")
+    print_info(f"Environment: {config.environment}")
+    print_info(f"Profile: {config.profile}")
