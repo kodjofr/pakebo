@@ -298,3 +298,25 @@ def test_schema_version_is_validated() -> None:
 
     with pytest.raises(ValidationError):
         PakeboConfig.model_validate(data)
+
+
+def test_module_dependency_defaults_to_empty_list() -> None:
+    module = ModuleConfig(
+        enabled=True,
+        provider="minio",
+        settings={},
+    )
+
+    assert module.depends_on == []
+
+
+def test_duplicate_module_dependencies_are_rejected() -> None:
+    with pytest.raises(ValidationError, match="duplicate dependencies"):
+        ModuleConfig.model_validate(
+            {
+                "enabled": True,
+                "provider": "airbyte",
+                "settings": {},
+                "depends_on": ["storage", "storage"],
+            }
+        )

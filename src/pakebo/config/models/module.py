@@ -3,7 +3,7 @@
 import re
 from typing import Annotated, Any
 
-from pydantic import StringConstraints, model_validator
+from pydantic import Field, StringConstraints, field_validator, model_validator
 
 from pakebo.config.models.base import PakeboBaseModel
 
@@ -38,6 +38,23 @@ class ModuleConfig(PakeboBaseModel):
     enabled: bool
     provider: ProviderName | None
     settings: dict[str, Any]
+    depends_on: list[str] = Field(default_factory=list)
+
+    @field_validator("depends_on")
+    @classmethod
+    def validate_dependencies(cls, dependencies: list[str]) -> list[str]:
+        """Validate dependency names and reject duplicate declarations."""
+        invalid_names = [
+            name for name in dependencies if not MODULE_NAME_PATTERN.fullmatch(name)
+        ]
+
+        if invalid_names:
+            raise ValueError(f"Invalid dependency name(s): {', '.join(invalid_names)}")
+
+        if len(dependencies) != len(set(dependencies)):
+            raise ValueError("A module cannot declare duplicate dependencies.")
+
+        return dependencies
 
     @model_validator(mode="after")
     def validate_provider(self) -> "ModuleConfig":

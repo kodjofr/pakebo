@@ -34,7 +34,7 @@ def validate_config_command(
 
         for issue in exc.issues:
             typer.echo(
-                f"  - {issue.path}: {issue.message}",
+                f"  - [{issue.error_type}] {issue.path}: {issue.message}",
                 err=True,
             )
 
