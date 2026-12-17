@@ -13,6 +13,12 @@ from pakebo.config.models import (
     PakeboConfig,
     ProjectConfig,
 )
+from pakebo.config.validator import (
+    ConfigValidationError,
+    ConfigValidationIssue,
+    load_and_validate_config,
+    validate_config,
+)
 
 __all__ = [
     "INITIAL_MODULES",
@@ -24,4 +30,8 @@ __all__ = [
     "PakeboConfig",
     "ProjectConfig",
     "load_yaml_config",
+    "ConfigValidationError",
+    "load_and_validate_config",
+    "validate_config",
+    "ConfigValidationIssue",
 ]
