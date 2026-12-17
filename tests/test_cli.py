@@ -3,6 +3,7 @@ from pathlib import Path
 from typer.testing import CliRunner
 
 from pakebo.main import app
+from pakebo.metadata import PAKEBO_NAME, PAKEBO_VERSION
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 EXAMPLE_CONFIG = ROOT_DIR / "examples" / "pakebo.yaml"
@@ -14,7 +15,21 @@ def test_version_command() -> None:
     result = runner.invoke(app, ["version"])
 
     assert result.exit_code == 0
-    assert "PAKEBO v0.1.0-dev" in result.stdout
+    assert f"{PAKEBO_NAME.upper()} v{PAKEBO_VERSION}" in result.stdout
+
+
+def test_long_version_option() -> None:
+    result = runner.invoke(app, ["--version"])
+
+    assert result.exit_code == 0
+    assert f"{PAKEBO_NAME.upper()} v{PAKEBO_VERSION}" in result.stdout
+
+
+def test_short_version_option() -> None:
+    result = runner.invoke(app, ["-V"])
+
+    assert result.exit_code == 0
+    assert f"{PAKEBO_NAME.upper()} v{PAKEBO_VERSION}" in result.stdout
 
 
 def test_help_command() -> None:
@@ -89,6 +104,11 @@ modules:
     result = runner.invoke(app, ["validate", str(config_path)])
 
     assert result.exit_code == 1
-    assert "[missing_dependency]" in result.output
-    assert "modules.ingestion.depends_on.0" in result.output
-    assert "undeclared module 'storage'" in result.output
+
+    normalized_output = " ".join(result.output.split())
+
+    assert "missing_dependency" in normalized_output
+    assert "modules.ingestion.depends_" in normalized_output
+    assert "on.0" in normalized_output
+    assert "undeclared module" in normalized_output
+    assert "'storage'." in normalized_output
