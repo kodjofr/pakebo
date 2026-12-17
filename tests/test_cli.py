@@ -1,6 +1,11 @@
+from pathlib import Path
+
 from typer.testing import CliRunner
 
 from pakebo.main import app
+
+ROOT_DIR = Path(__file__).resolve().parents[1]
+EXAMPLE_CONFIG = ROOT_DIR / "examples" / "pakebo.yaml"
 
 runner = CliRunner()
 
@@ -17,3 +22,39 @@ def test_help_command() -> None:
 
     assert result.exit_code == 0
     assert "version" in result.stdout
+
+
+def test_validate_command_with_valid_config() -> None:
+    result = runner.invoke(app, ["validate", str(EXAMPLE_CONFIG)])
+
+    assert result.exit_code == 0
+    assert "Configuration is valid." in result.stdout
+    assert "my-data-platform" in result.stdout
+    assert "development" in result.stdout
+
+
+def test_validate_command_with_invalid_config(tmp_path: Path) -> None:
+    config_path = tmp_path / "invalid.yaml"
+    config_path.write_text(
+        """
+schema_version: "1.0"
+project: {}
+environment: invalid
+profile: starter
+deployment:
+  provider: docker-compose
+  settings: {}
+modules:
+  storage:
+    enabled: true
+    provider: minio
+    settings: {}
+""",
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(app, ["validate", str(config_path)])
+
+    assert result.exit_code == 1
+    assert "Configuration validation failed." in result.output
+    assert "environment" in result.output
