@@ -112,3 +112,54 @@ def test_invalid_module_names_are_rejected(module_name: str) -> None:
     }
 
     assert not validator.is_valid(config)
+
+
+def test_module_dependencies_are_supported() -> None:
+    validator = Draft202012Validator(load_schema())
+    config = load_config()
+
+    config["modules"]["storage"]["depends_on"] = []
+
+    config["modules"]["ingestion"] = {
+        "enabled": True,
+        "provider": "airbyte",
+        "settings": {},
+        "depends_on": ["storage"],
+    }
+
+    assert validator.is_valid(config)
+
+
+def test_module_dependencies_are_optional() -> None:
+    validator = Draft202012Validator(load_schema())
+    config = load_config()
+
+    assert validator.is_valid(config)
+
+
+@pytest.mark.parametrize(
+    "dependencies",
+    [
+        ["storage", "storage"],
+        ["InvalidModule"],
+        ["invalid-"],
+        [""],
+        [123],
+    ],
+    ids=[
+        "duplicate-dependency",
+        "uppercase-module-name",
+        "invalid-module-name",
+        "empty-module-name",
+        "non-string-dependency",
+    ],
+)
+def test_invalid_module_dependencies_are_rejected(
+    dependencies: list[object],
+) -> None:
+    validator = Draft202012Validator(load_schema())
+    config = load_config()
+
+    config["modules"]["storage"]["depends_on"] = dependencies
+
+    assert not validator.is_valid(config)

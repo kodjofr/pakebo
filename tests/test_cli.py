@@ -58,3 +58,37 @@ modules:
     assert result.exit_code == 1
     assert "Configuration validation failed." in result.output
     assert "environment" in result.output
+
+
+def test_validate_command_displays_dependency_diagnostics(
+    tmp_path: Path,
+) -> None:
+    config_path = tmp_path / "invalid_dependency.yaml"
+    config_path.write_text(
+        """
+schema_version: "1.0"
+project:
+  name: finance-platform
+  version: "1.0.0"
+environment: development
+profile: starter
+deployment:
+  provider: docker-compose
+  settings: {}
+modules:
+  ingestion:
+    enabled: true
+    provider: airbyte
+    settings: {}
+    depends_on:
+      - storage
+""",
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(app, ["validate", str(config_path)])
+
+    assert result.exit_code == 1
+    assert "[missing_dependency]" in result.output
+    assert "modules.ingestion.depends_on.0" in result.output
+    assert "undeclared module 'storage'" in result.output

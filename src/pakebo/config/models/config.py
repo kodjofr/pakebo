@@ -6,10 +6,7 @@ from pydantic import field_validator
 
 from pakebo.config.models.base import PakeboBaseModel
 from pakebo.config.models.deployment import DeploymentConfig
-from pakebo.config.models.module import (
-    MODULE_NAME_PATTERN,
-    ModuleConfig,
-)
+from pakebo.config.models.module import MODULE_NAME_PATTERN, ModuleConfig
 from pakebo.config.models.project import ProjectConfig
 
 

@@ -170,3 +170,228 @@ def test_validation_issue_is_immutable() -> None:
 
     with pytest.raises(AttributeError):
         issue.message = "Modified message"  # type: ignore[misc]
+
+
+def test_valid_module_dependency_is_accepted() -> None:
+    data = valid_config()
+    data["modules"] = {
+        "storage": {
+            "enabled": True,
+            "provider": "minio",
+            "settings": {},
+        },
+        "ingestion": {
+            "enabled": True,
+            "provider": "airbyte",
+            "settings": {},
+            "depends_on": ["storage"],
+        },
+    }
+
+    config = validate_config(data)
+
+    assert config.modules["ingestion"].depends_on == ["storage"]
+
+
+def test_valid_dependency_chain_is_accepted() -> None:
+    data = valid_config()
+    data["modules"] = {
+        "storage": {
+            "enabled": True,
+            "provider": "minio",
+            "settings": {},
+        },
+        "transformation": {
+            "enabled": True,
+            "provider": "dbt",
+            "settings": {},
+            "depends_on": ["storage"],
+        },
+        "orchestration": {
+            "enabled": True,
+            "provider": "airflow",
+            "settings": {},
+            "depends_on": ["transformation"],
+        },
+    }
+
+    config = validate_config(data)
+
+    assert len(config.modules) == 3
+
+
+def test_undeclared_dependency_has_precise_diagnostic() -> None:
+    data = valid_config()
+    data["modules"]["ingestion"] = {
+        "enabled": True,
+        "provider": "airbyte",
+        "settings": {},
+        "depends_on": ["unknown"],
+    }
+
+    with pytest.raises(ConfigValidationError) as exc_info:
+        validate_config(data)
+
+    issue = exc_info.value.issues[0]
+
+    assert issue.path == "modules.ingestion.depends_on.0"
+    assert issue.error_type == "missing_dependency"
+
+
+def test_enabled_module_cannot_depend_on_disabled_module() -> None:
+    data = valid_config()
+    data["modules"] = {
+        "storage": {
+            "enabled": False,
+            "provider": None,
+            "settings": {},
+        },
+        "ingestion": {
+            "enabled": True,
+            "provider": "airbyte",
+            "settings": {},
+            "depends_on": ["storage"],
+        },
+    }
+
+    with pytest.raises(ConfigValidationError) as exc_info:
+        validate_config(data)
+
+    issue = exc_info.value.issues[0]
+
+    assert issue.path == "modules.ingestion.depends_on.0"
+    assert issue.error_type == "disabled_dependency"
+
+
+def test_disabled_module_can_depend_on_disabled_module() -> None:
+    data = valid_config()
+    data["modules"] = {
+        "storage": {
+            "enabled": False,
+            "provider": None,
+            "settings": {},
+        },
+        "ingestion": {
+            "enabled": False,
+            "provider": None,
+            "settings": {},
+            "depends_on": ["storage"],
+        },
+    }
+
+    config = validate_config(data)
+
+    assert config.modules["ingestion"].enabled is False
+
+
+def test_module_cannot_depend_on_itself() -> None:
+    data = valid_config()
+    data["modules"]["storage"]["depends_on"] = ["storage"]
+
+    with pytest.raises(ConfigValidationError) as exc_info:
+        validate_config(data)
+
+    issue = exc_info.value.issues[0]
+
+    assert issue.path == "modules.storage.depends_on.0"
+    assert issue.error_type == "self_dependency"
+
+
+@pytest.mark.parametrize(
+    ("modules", "expected_path"),
+    [
+        (
+            {
+                "storage": {
+                    "enabled": True,
+                    "provider": "minio",
+                    "settings": {},
+                    "depends_on": ["ingestion"],
+                },
+                "ingestion": {
+                    "enabled": True,
+                    "provider": "airbyte",
+                    "settings": {},
+                    "depends_on": ["storage"],
+                },
+            },
+            "modules.ingestion.depends_on.0",
+        ),
+        (
+            {
+                "storage": {
+                    "enabled": True,
+                    "provider": "minio",
+                    "settings": {},
+                    "depends_on": ["transformation"],
+                },
+                "ingestion": {
+                    "enabled": True,
+                    "provider": "airbyte",
+                    "settings": {},
+                    "depends_on": ["storage"],
+                },
+                "transformation": {
+                    "enabled": True,
+                    "provider": "dbt",
+                    "settings": {},
+                    "depends_on": ["ingestion"],
+                },
+            },
+            "modules.ingestion.depends_on.0",
+        ),
+    ],
+    ids=["two-module-cycle", "three-module-cycle"],
+)
+def test_circular_module_dependencies_have_precise_diagnostic(
+    modules: dict[str, Any],
+    expected_path: str,
+) -> None:
+    data = valid_config()
+    data["modules"] = modules
+
+    with pytest.raises(ConfigValidationError) as exc_info:
+        validate_config(data)
+
+    cycle_issues = [
+        issue
+        for issue in exc_info.value.issues
+        if issue.error_type == "circular_dependency"
+    ]
+
+    assert len(cycle_issues) == 1
+    assert cycle_issues[0].path == expected_path
+    assert "Circular module dependency" in cycle_issues[0].message
+
+
+def test_multiple_dependency_errors_are_aggregated() -> None:
+    data = valid_config()
+    data["modules"] = {
+        "storage": {
+            "enabled": False,
+            "provider": None,
+            "settings": {},
+        },
+        "ingestion": {
+            "enabled": True,
+            "provider": "airbyte",
+            "settings": {},
+            "depends_on": ["unknown"],
+        },
+        "serving": {
+            "enabled": True,
+            "provider": "clickhouse",
+            "settings": {},
+            "depends_on": ["storage"],
+        },
+    }
+
+    with pytest.raises(ConfigValidationError) as exc_info:
+        validate_config(data)
+
+    diagnostics = {(issue.path, issue.error_type) for issue in exc_info.value.issues}
+
+    assert diagnostics == {
+        ("modules.ingestion.depends_on.0", "missing_dependency"),
+        ("modules.serving.depends_on.0", "disabled_dependency"),
+    }
