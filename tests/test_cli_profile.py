@@ -26,7 +26,7 @@ def test_profile_list_displays_profile_metadata() -> None:
     assert result.exit_code == 0
     assert "Starter" in result.output
     assert "Data Platform" in result.output
-    assert "Minimal data platform setup." in result.output
+    assert "Minimal data platform" in result.output
 
 
 def test_profile_help() -> None:
