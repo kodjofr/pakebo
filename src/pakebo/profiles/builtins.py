@@ -7,7 +7,7 @@ BUILTIN_PROFILES = (
     ProfileDefinition(
         name="starter",
         display_name="Starter",
-        description="Minimal data platform setup.",
+        description="Minimal data platform",
     ),
     ProfileDefinition(
         name="data-platform",

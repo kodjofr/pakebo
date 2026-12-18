@@ -7,6 +7,7 @@ import yaml
 
 from pakebo.config.models import INITIAL_MODULES
 from pakebo.config.validator import validate_config
+from pakebo.profiles.starter import build_starter_modules
 
 ProjectProfile = Literal["starter", "data-platform", "lakehouse", "custom"]
 
@@ -69,15 +70,18 @@ def initialize_project(
     description: str | None = None,
 ) -> Path:
     """Generate a new PAKEBO project in the destination directory."""
-    modules: dict[str, dict[str, object]] = {
-        module_name: {
-            "enabled": module_name == "storage",
-            "provider": "minio" if module_name == "storage" else None,
-            "settings": {},
+    if profile == "starter":
+        modules = build_starter_modules()
+    else:
+        modules = {
+            module_name: {
+                "enabled": module_name == "storage",
+                "provider": "minio" if module_name == "storage" else None,
+                "settings": {},
+            }
+            for module_name in MODULE_ORDER
+            if module_name in INITIAL_MODULES
         }
-        for module_name in MODULE_ORDER
-        if module_name in INITIAL_MODULES
-    }
 
     project_metadata: dict[str, str] = {
         "name": project_name,
