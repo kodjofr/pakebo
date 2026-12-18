@@ -8,6 +8,7 @@ from pakebo.cli.console import console
 from pakebo.cli.output import print_info, print_success
 from pakebo.config.validator import ConfigValidationError
 from pakebo.core.project_initializer import ProjectProfile, initialize_project
+from pakebo.deployment.compose import ComposeGenerationError
 
 PROJECT_NAME_ARGUMENT = typer.Argument(
     ...,
@@ -57,6 +58,9 @@ def init_command(
     except ConfigValidationError as exc:
         console.print(f"[error]Invalid project configuration:[/]\n{exc}")
         raise typer.Exit(code=1) from exc
+    except ComposeGenerationError as exc:
+        console.print(f"[error]Could not generate Docker Compose:[/]\n{exc}")
+        raise typer.Exit(code=1) from exc
     except OSError as exc:
         console.print(f"[error]Could not initialize project: {exc}[/]")
         raise typer.Exit(code=1) from exc
@@ -64,3 +68,10 @@ def init_command(
     print_success(f"Project '{project_name}' initialized successfully.")
     print_info(f"Location: {project_directory.resolve()}")
     print_info(f"Profile: {profile}")
+    print_info("Generated files:")
+    print_info("  - pakebo.yaml")
+    print_info("  - docker-compose.yml")
+    print_info("  - .env.example")
+    print_info("  - README.md")
+    print_info("  - .gitignore")
+    print_info("Next step: copy .env.example to .env and configure your variables.")

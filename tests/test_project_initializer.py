@@ -30,6 +30,7 @@ def test_initialize_project_creates_expected_files(
     assert project_directory.is_dir()
 
     assert (project_directory / "pakebo.yaml").is_file()
+    assert (project_directory / "docker-compose.yml").is_file()
     assert (project_directory / "README.md").is_file()
     assert (project_directory / ".gitignore").is_file()
 

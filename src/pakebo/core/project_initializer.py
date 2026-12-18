@@ -1,5 +1,6 @@
 """Services for initializing new PAKEBO projects."""
 
+import shutil
 from pathlib import Path
 from typing import Literal
 
@@ -7,6 +8,7 @@ import yaml
 
 from pakebo.config.models import INITIAL_MODULES
 from pakebo.config.validator import validate_config
+from pakebo.deployment.compose import generate_compose
 from pakebo.profiles.starter import build_starter_modules
 
 ProjectProfile = Literal["starter", "data-platform", "lakehouse", "custom"]
@@ -30,11 +32,35 @@ A data platform initialized with PAKEBO.
 ## Configuration
 
 The `pakebo.yaml` file contains the project configuration.
+The `docker-compose.yml` file is generated from the selected profile.
+
+## Environment variables
+
+Copy the example environment file:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and configure your environment variables.
+Do not commit the `.env` file because it may contain sensitive information.
 
 ## Validate the configuration
 
 ```bash
 pakebo validate pakebo.yaml
+```
+
+## Start the platform
+
+```bash
+docker compose up -d
+```
+
+## Stop the platform
+
+```bash
+docker compose down
 ```
 
 ## Next steps
@@ -52,6 +78,7 @@ venv/
 # Environment variables
 .env
 .env.*
+!.env.example
 
 # IDE
 .idea/
@@ -60,6 +87,11 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+"""
+
+PROJECT_ENV_EXAMPLE = """# MinIO configuration
+MINIO_ROOT_USER=pakebo
+MINIO_ROOT_PASSWORD=change-this-password
 """
 
 
@@ -105,6 +137,7 @@ def initialize_project(
     }
 
     validate_config(config_data)
+    compose_content = generate_compose(project_name, modules)
 
     parent_directory = Path(destination).expanduser()
     parent_directory.mkdir(parents=True, exist_ok=True)
@@ -120,21 +153,21 @@ def initialize_project(
             default_flow_style=False,
         )
 
-        (project_directory / "pakebo.yaml").write_text(
-            config_content,
-            encoding="utf-8",
-        )
-        (project_directory / "README.md").write_text(
-            PROJECT_README.format(project_name=project_name),
-            encoding="utf-8",
-        )
-        (project_directory / ".gitignore").write_text(
-            PROJECT_GITIGNORE,
-            encoding="utf-8",
-        )
-    except OSError:
-        import shutil
+        project_files = {
+            "pakebo.yaml": config_content,
+            "docker-compose.yml": compose_content,
+            "README.md": PROJECT_README.format(project_name=project_name),
+            ".gitignore": PROJECT_GITIGNORE,
+            ".env.example": PROJECT_ENV_EXAMPLE,
+        }
 
+        for filename, content in project_files.items():
+            (project_directory / filename).write_text(
+                content,
+                encoding="utf-8",
+            )
+
+    except Exception:
         shutil.rmtree(project_directory, ignore_errors=True)
         raise
 

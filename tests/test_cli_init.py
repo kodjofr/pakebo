@@ -30,8 +30,18 @@ def test_init_command_creates_project(tmp_path: Path) -> None:
     assert "initialized successfully" in result.output
     assert project_directory.is_dir()
     assert (project_directory / "pakebo.yaml").is_file()
+    assert (project_directory / "docker-compose.yml").is_file()
     assert (project_directory / "README.md").is_file()
     assert (project_directory / ".gitignore").is_file()
+    assert "Generated files:" in result.output
+    assert "pakebo.yaml" in result.output
+    assert "docker-compose.yml" in result.output
+    assert ".env.example" in result.output
+    assert "README.md" in result.output
+    assert ".gitignore" in result.output
+    assert "copy .env.example to .env" in result.output
+
+    assert (project_directory / ".env.example").is_file()
 
     config = load_yaml_config(project_directory / "pakebo.yaml")
 
