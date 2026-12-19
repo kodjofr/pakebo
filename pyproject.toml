@@ -5,12 +5,45 @@ version = "0.1.0"
 description = "An open-source Python framework for building, deploying, and managing modern data platforms across cloud and on-premises environments."
 readme = "README.md"
 requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+    { name = "François Xegbe", email = "contact@francoisxegbe.com" },
+]
+keywords = [
+    "data-engineering",
+    "data-platform",
+    "data-infrastructure",
+    "data-lakehouse",
+    "data-sovereignty",
+    "orchestration",
+    "open-source",
+    "on-premises",
+    "cloud",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Database",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Distributed Computing",
+]
 dependencies = [
     "pydantic>=2.14.4",
     "pyyaml>=6.0.5",
     "rich>=15.0.0",
     "typer>=0.29.3",
 ]
+
+[project.urls]
+Homepage = "https://github.com/kodjofr/pakebo"
+Repository = "https://github.com/kodjofr/pakebo"
+Documentation = "https://github.com/kodjofr/pakebo#readme"
+Issues = "https://github.com/kodjofr/pakebo/issues"
 
 [project.scripts]
 pakebo = "pakebo.main:app"
@@ -46,3 +79,5 @@ select = ["E", "F", "I", "B", "UP"]
 python_version = "3.12"
 strict = true
 mypy_path = "src"
+[tool.uv.build-backend]
+source-include = ["CHANGELOG.md"]

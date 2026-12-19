@@ -80,6 +80,9 @@ venv/
 .env.*
 !.env.example
 
+# PAKEBO local state
+.pakebo/
+
 # IDE
 .idea/
 .vscode/
