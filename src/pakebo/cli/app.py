@@ -2,6 +2,7 @@
 
 import typer
 
+from pakebo.cli.branding import show_first_run_banner
 from pakebo.cli.commands import register_commands
 from pakebo.cli.commands.version import version_command
 from pakebo.metadata import PAKEBO_DESCRIPTION, PAKEBO_NAME
@@ -24,6 +25,7 @@ def version_callback(value: bool) -> None:
 
 @app.callback()
 def main(
+    ctx: typer.Context,
     version: bool = typer.Option(
         False,
         "--version",
@@ -34,6 +36,8 @@ def main(
     ),
 ) -> None:
     """PAKEBO command-line interface."""
+    if ctx.invoked_subcommand is not None and not ctx.resilient_parsing:
+        show_first_run_banner()
 
 
 register_commands(app)

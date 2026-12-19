@@ -112,3 +112,37 @@ modules:
     assert "on.0" in normalized_output
     assert "undeclared module" in normalized_output
     assert "'storage'." in normalized_output
+
+
+def test_help_does_not_display_first_run_banner(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    (tmp_path / "pakebo.yaml").write_text(
+        "project: test-project\\n",
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+
+    result = runner.invoke(app, ["--help"])
+
+    assert result.exit_code == 0
+    assert "Build sovereign data platforms, anywhere." not in result.output
+    assert not (tmp_path / ".pakebo").exists()
+
+
+def test_version_does_not_display_first_run_banner(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    (tmp_path / "pakebo.yaml").write_text(
+        "project: test-project\\n",
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+
+    result = runner.invoke(app, ["--version"])
+
+    assert result.exit_code == 0
+    assert "Build sovereign data platforms, anywhere." not in result.output
+    assert not (tmp_path / ".pakebo").exists()
