@@ -2,6 +2,7 @@
 
 import typer
 
+from pakebo.cli.commands.doctor import doctor_command
 from pakebo.cli.commands.down import down_command
 from pakebo.cli.commands.init import init_command
 from pakebo.cli.commands.profile import profile_app
@@ -20,3 +21,4 @@ def register_commands(app: typer.Typer) -> None:
     app.command(name="down")(down_command)
     app.add_typer(profile_app, name="profile")
     app.command(name="status")(status_command)
+    app.command(name="doctor")(doctor_command)
