@@ -5,7 +5,13 @@ All notable changes to PAKEBO are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to Semantic Versioning.
 
-## [0.1.0] - Unreleased
+## [0.1.1] - Unreleased
+
+### Fixed
+
+- Use an absolute public URL for the project logo so it renders in PyPI's package description.
+
+## [0.1.0] - 2026-12-19
 
 ### Added
 

@@ -1,7 +1,7 @@
 
 [project]
 name = "pakebo"
-version = "0.1.0"
+version = "0.1.1"
 description = "An open-source Python framework for building, deploying, and managing modern data platforms across cloud and on-premises environments."
 readme = "README.md"
 requires-python = ">=3.12"
