@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/pakebo-logo.png" alt="PAKEBO Logo" width="420">
+  <img src="https://raw.githubusercontent.com/kodjofr/pakebo/main/docs/assets/pakebo-logo.png" alt="PAKEBO Logo" width="420">
 </p>
 
 <p align="center">
