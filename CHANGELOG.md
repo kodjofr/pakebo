@@ -28,6 +28,8 @@ and this project adheres to Semantic Versioning.
 - First-run CLI branding with an ASCII banner.
 - Project documentation, architecture overview, and Starter example.
 - Unit and integration tests covering the complete project workflow.
+- GitHub Actions CI workflow for automated testing, linting, formatting, type checking, and package builds.
+- Automated PyPI release workflow using Trusted Publishing (OIDC).
 
 ### Technical
 
