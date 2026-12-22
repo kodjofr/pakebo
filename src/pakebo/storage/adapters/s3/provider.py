@@ -23,9 +23,7 @@ class S3Provider(ObjectStorageProvider):
         return StorageProviderMetadata(
             name="s3",
             display_name="S3-compatible Object Storage",
-            description=(
-                "Generic provider for services implementing the S3 protocol."
-            ),
+            description=("Generic provider for services implementing the S3 protocol."),
             storage_type=StorageType.OBJECT,
             protocols=frozenset({StorageProtocol.S3}),
             capabilities=frozenset(
@@ -44,6 +42,4 @@ class S3Provider(ObjectStorageProvider):
         try:
             S3StorageSettings.model_validate(settings)
         except ValidationError as exc:
-            raise ValueError(
-                f"Invalid S3 storage settings: {exc}"
-            ) from exc
+            raise ValueError(f"Invalid S3 storage settings: {exc}") from exc

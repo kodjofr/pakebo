@@ -39,6 +39,11 @@ dependencies = [
     "typer>=0.29.3",
 ]
 
+[project.optional-dependencies]
+s3 = [
+    "boto3>=1.35.0",
+]
+
 [project.urls]
 Homepage = "https://github.com/kodjofr/pakebo"
 Repository = "https://github.com/kodjofr/pakebo"
@@ -76,6 +81,10 @@ src = ["src", "tests"]
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.mypy]
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*"]
+ignore_missing_imports = true
+
 python_version = "3.12"
 strict = true
 mypy_path = "src"

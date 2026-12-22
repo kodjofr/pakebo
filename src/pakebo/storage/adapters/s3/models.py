@@ -40,7 +40,6 @@ class S3StorageSettings(PakeboBaseModel):
     verify_tls: bool = True
     addressing_style: S3AddressingStyle = S3AddressingStyle.AUTO
 
-
     @field_validator("addressing_style", mode="before")
     @classmethod
     def parse_addressing_style(
@@ -65,19 +64,13 @@ class S3StorageSettings(PakeboBaseModel):
         parsed = urlsplit(value)
 
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            raise ValueError(
-                "endpoint_url must be a valid HTTP or HTTPS URL."
-            )
+            raise ValueError("endpoint_url must be a valid HTTP or HTTPS URL.")
 
         if parsed.username or parsed.password:
-            raise ValueError(
-                "Credentials must not be embedded in endpoint_url."
-            )
+            raise ValueError("Credentials must not be embedded in endpoint_url.")
 
         if parsed.query or parsed.fragment:
-            raise ValueError(
-                "endpoint_url must not contain a query or fragment."
-            )
+            raise ValueError("endpoint_url must not contain a query or fragment.")
 
         return value
 
