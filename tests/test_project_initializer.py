@@ -83,7 +83,7 @@ def test_initialize_project_enables_only_storage(
     modules = config_data["modules"]
 
     assert modules["storage"]["enabled"] is True
-    assert modules["storage"]["provider"] == "minio"
+    assert modules["storage"]["provider"] == "seaweedfs"
 
     for module_name, module_config in modules.items():
         if module_name == "storage":
@@ -165,3 +165,21 @@ def test_initialize_project_creates_missing_destination(
     assert destination.is_dir()
     assert project_directory.is_dir()
     assert (project_directory / "pakebo.yaml").is_file()
+
+
+def test_initialize_project_writes_storage_environment_variables(
+    tmp_path: Path,
+) -> None:
+    project_directory = initialize_project(
+        project_name="finance-platform",
+        destination=tmp_path,
+    )
+
+    env_example = (
+        project_directory / ".env.example"
+    ).read_text(encoding="utf-8")
+
+    assert "SEAWEEDFS_ACCESS_KEY_ID=admin" in env_example
+    assert "SEAWEEDFS_SECRET_ACCESS_KEY=change-this-secret" in env_example
+    assert "MINIO_ROOT_USER=pakebo" in env_example
+    assert "MINIO_ROOT_PASSWORD=change-this-password" in env_example

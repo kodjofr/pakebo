@@ -54,7 +54,7 @@ platform lifecycle foundations.
 | Configuration | YAML, Pydantic, JSON Schema |
 | Profiles | Starter, Data Platform, Lakehouse, Custom |
 | Deployment | Docker Compose |
-| Storage provider | MinIO |
+| Storage provider | SeaweedFS (Starter), MinIO |
 | Lifecycle management | Up, down, status |
 | Diagnostics | Doctor |
 | Language | Python 3.12+ |
@@ -152,7 +152,9 @@ Create your local environment file:
 cp .env.example .env
 ```
 
-Edit `.env` and replace the default MinIO password with a strong secret.
+Edit `.env` and replace the default SeaweedFS secret with a strong value.
+
+The Starter profile uses SeaweedFS as its default object storage provider.
 
 Do not commit `.env` to version control.
 
@@ -277,7 +279,7 @@ deployment:
 modules:
   storage:
     enabled: true
-    provider: minio
+    provider: seaweedfs
     settings: {}
 
   ingestion:
@@ -360,7 +362,7 @@ PAKEBO is designed to progressively integrate established technologies:
 
 | Capability | Planned integrations |
 |---|---|
-| Storage | MinIO, Apache Iceberg |
+| Storage | SeaweedFS, MinIO, Apache Iceberg |
 | Ingestion | Airbyte |
 | Processing | Apache Spark |
 | Query engine | Trino |

@@ -21,4 +21,4 @@ def test_load_and_validate_example_configuration() -> None:
 
     assert len(config.modules) == 9
     assert config.modules["storage"].enabled is True
-    assert config.modules["storage"].provider == "minio"
+    assert config.modules["storage"].provider == "seaweedfs"
