@@ -23,7 +23,7 @@ def test_starter_enables_only_storage() -> None:
     ]
     assert modules["storage"] == {
         "enabled": True,
-        "provider": "minio",
+        "provider": "seaweedfs",
         "settings": {},
     }
 

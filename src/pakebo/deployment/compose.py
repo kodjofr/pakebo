@@ -17,6 +17,9 @@ type ProviderRenderer = Callable[
 # Keep this version explicit and update it deliberately when upgrading MinIO.
 DEFAULT_MINIO_IMAGE = "minio/minio:RELEASE.2025-04-22T22-12-26Z"
 
+# Keep this version explicit and update it deliberately when upgrading SeaweedFS.
+DEFAULT_SEAWEEDFS_IMAGE = "chrislusf/seaweedfs:4.59"
+
 
 class ComposeGenerationError(ValueError):
     """Raised when a profile cannot be rendered as Docker Compose."""
@@ -54,8 +57,43 @@ def _render_minio(
     return service, {"minio-data": {}}
 
 
+def _render_seaweedfs(
+    settings: ModuleSettings,
+) -> tuple[ServiceDefinition, VolumeDefinition]:
+    """Render the SeaweedFS service from its module settings."""
+    image = settings.get("image", DEFAULT_SEAWEEDFS_IMAGE)
+
+    if not isinstance(image, str) or not image.strip():
+        raise ComposeGenerationError(
+            "SeaweedFS setting 'image' must be a non-empty string."
+        )
+
+    if image.endswith(":latest"):
+        raise ComposeGenerationError(
+            "SeaweedFS image must use an explicit version, not the 'latest' tag."
+        )
+
+    service: ServiceDefinition = {
+        "image": image,
+        "command": ["mini", "-dir=/data"],
+        "ports": ["8333:8333"],
+        "environment": {
+            "AWS_ACCESS_KEY_ID": (
+                "${SEAWEEDFS_ACCESS_KEY_ID:?Set SEAWEEDFS_ACCESS_KEY_ID in .env}"
+            ),
+            "AWS_SECRET_ACCESS_KEY": (
+                "${SEAWEEDFS_SECRET_ACCESS_KEY:"
+                "?Set SEAWEEDFS_SECRET_ACCESS_KEY in .env}"
+            ),
+        },
+        "volumes": ["seaweedfs-data:/data"],
+    }
+
+    return service, {"seaweedfs-data": {}}
+
 _PROVIDER_RENDERERS: dict[str, ProviderRenderer] = {
     "minio": _render_minio,
+    "seaweedfs": _render_seaweedfs,
 }
 
 
@@ -68,7 +106,7 @@ def generate_compose(
     volumes: VolumeDefinition = {}
 
     for module_name, module_config in modules.items():
-        if module_config.get("enabled") is not True:
+        if not module_config.get("enabled"):
             continue
 
         provider = module_config.get("provider")

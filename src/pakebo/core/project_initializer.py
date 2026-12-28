@@ -92,7 +92,11 @@ venv/
 Thumbs.db
 """
 
-PROJECT_ENV_EXAMPLE = """# MinIO configuration
+PROJECT_ENV_EXAMPLE = """# SeaweedFS configuration (Starter profile)
+SEAWEEDFS_ACCESS_KEY_ID=admin
+SEAWEEDFS_SECRET_ACCESS_KEY=change-this-secret
+
+# MinIO configuration (other profiles)
 MINIO_ROOT_USER=pakebo
 MINIO_ROOT_PASSWORD=change-this-password
 """
