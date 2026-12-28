@@ -91,6 +91,7 @@ def _render_seaweedfs(
 
     return service, {"seaweedfs-data": {}}
 
+
 _PROVIDER_RENDERERS: dict[str, ProviderRenderer] = {
     "minio": _render_minio,
     "seaweedfs": _render_seaweedfs,

@@ -17,10 +17,7 @@ def test_s3_provider_metadata() -> None:
     assert provider.metadata.name == "s3"
     assert provider.metadata.storage_type == StorageType.OBJECT
     assert StorageProtocol.S3 in provider.metadata.protocols
-    assert (
-        StorageCapability.ENCRYPTION_IN_TRANSIT
-        in provider.metadata.capabilities
-    )
+    assert StorageCapability.ENCRYPTION_IN_TRANSIT in provider.metadata.capabilities
 
 
 def test_s3_provider_validates_minimal_settings() -> None:
