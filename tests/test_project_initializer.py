@@ -175,9 +175,7 @@ def test_initialize_project_writes_storage_environment_variables(
         destination=tmp_path,
     )
 
-    env_example = (
-        project_directory / ".env.example"
-    ).read_text(encoding="utf-8")
+    env_example = (project_directory / ".env.example").read_text(encoding="utf-8")
 
     assert "SEAWEEDFS_ACCESS_KEY_ID=admin" in env_example
     assert "SEAWEEDFS_SECRET_ACCESS_KEY=change-this-secret" in env_example

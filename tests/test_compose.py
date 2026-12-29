@@ -79,9 +79,7 @@ def test_initialize_project_writes_starter_compose(tmp_path: Path) -> None:
     )
     readme = (project_directory / "README.md").read_text(encoding="utf-8")
 
-    assert document["services"]["seaweedfs"]["image"] == (
-        "chrislusf/seaweedfs:4.59"
-    )
+    assert document["services"]["seaweedfs"]["image"] == ("chrislusf/seaweedfs:4.59")
     assert "docker compose up" in readme
 
 
@@ -153,8 +151,6 @@ def test_generate_compose_preserves_minio_support() -> None:
 
     service = document["services"]["minio"]
 
-    assert service["image"] == (
-        "minio/minio:RELEASE.2025-04-22T22-12-26Z"
-    )
+    assert service["image"] == ("minio/minio:RELEASE.2025-04-22T22-12-26Z")
     assert service["ports"] == ["9000:9000", "9001:9001"]
     assert document["volumes"] == {"minio-data": {}}

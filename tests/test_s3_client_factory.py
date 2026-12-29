@@ -33,7 +33,7 @@ def test_factory_creates_s3_client(monkeypatch: pytest.MonkeyPatch) -> None:
     assert kwargs["region_name"] == "us-east-1"
     assert kwargs["verify"] is True
     assert isinstance(kwargs["config"], Config)
-    assert getattr(kwargs["config"], "s3")["addressing_style"] == "auto"
+    assert vars(kwargs["config"])["s3"]["addressing_style"] == "auto"
     assert "endpoint_url" not in kwargs
 
 
@@ -76,8 +76,8 @@ def test_factory_passes_credentials(
 
     kwargs = mock_client.call_args.kwargs
 
-    assert kwargs["aws_access_key_id"] == "access-key"
-    assert kwargs["aws_secret_access_key"] == "secret-key"
+    assert kwargs["aws_access_key_id"] == "test-access-key"
+    assert kwargs["aws_secret_access_key"] == "test-secret-key"
 
 
 def test_factory_does_not_pass_missing_credentials(
@@ -134,4 +134,4 @@ def test_factory_creates_client_from_seaweedfs_settings(
 
     config = kwargs["config"]
     assert isinstance(config, Config)
-    assert getattr(config, "s3") == {"addressing_style": "path"}
+    assert vars(config)["s3"] == {"addressing_style": "path"}

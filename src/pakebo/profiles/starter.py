@@ -1,4 +1,5 @@
 """Starter profile: a minimal data platform."""
+
 from typing import Any
 
 from pakebo.config.models.module import INITIAL_MODULES

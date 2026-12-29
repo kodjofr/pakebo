@@ -23,9 +23,7 @@ class SeaweedFSProvider(ObjectStorageProvider):
         return StorageProviderMetadata(
             name="seaweedfs",
             display_name="SeaweedFS",
-            description=(
-                "S3-compatible object storage provider powered by SeaweedFS."
-            ),
+            description=("S3-compatible object storage provider powered by SeaweedFS."),
             storage_type=StorageType.OBJECT,
             protocols=frozenset({StorageProtocol.S3}),
             capabilities=frozenset(
@@ -44,6 +42,4 @@ class SeaweedFSProvider(ObjectStorageProvider):
         try:
             SeaweedFSStorageSettings.model_validate(settings)
         except ValidationError as exc:
-            raise ValueError(
-                f"Invalid SeaweedFS storage settings: {exc}"
-            ) from exc
+            raise ValueError(f"Invalid SeaweedFS storage settings: {exc}") from exc
